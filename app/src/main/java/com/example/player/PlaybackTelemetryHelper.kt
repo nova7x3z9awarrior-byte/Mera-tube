@@ -1,9 +1,11 @@
 package com.example.data.media
 
 import androidx.media3.common.Format
+import androidx.media3.common.util.UnstableApi
 import com.example.diagnostics.DiagnosticRecorder
 import com.example.diagnostics.PlaybackTelemetry
 
+@UnstableApi
 object PlaybackTelemetryHelper {
     fun update(
         video: VideoCardItem,
