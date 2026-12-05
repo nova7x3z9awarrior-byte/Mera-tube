@@ -280,7 +280,7 @@ class DownloadWorker(
                 info.offset = 0
                 info.size = size
                 info.presentationTimeUs = videoExtractor.sampleTime
-                info.flags = videoExtractor.sampleFlags
+                info.flags = muxerFlagsFromSampleFlags(videoExtractor.sampleFlags)
                 muxer.writeSampleData(videoOutTrack, buf, info)
                 videoExtractor.advance()
             }
@@ -292,7 +292,7 @@ class DownloadWorker(
                     info.offset = 0
                     info.size = size
                     info.presentationTimeUs = audioExtractor.sampleTime
-                    info.flags = audioExtractor.sampleFlags
+                    info.flags = muxerFlagsFromSampleFlags(audioExtractor.sampleFlags)
                     muxer.writeSampleData(audioOutTrack, buf, info)
                     audioExtractor.advance()
                 }
@@ -366,4 +366,30 @@ class DownloadWorker(
         const val KEY_VIDEO_URL = "video_url"
         const val KEY_AUDIO_URL = "audio_url"
     }
+}
+
+/**
+ * Converts MediaExtractor sample flags to the distinct MediaCodec flags
+ * expected by MediaMuxer.BufferInfo. Encrypted samples cannot be copied
+ * through MediaMuxer without their CryptoInfo, so let the caller use its
+ * existing safe fallback instead.
+ */
+private fun muxerFlagsFromSampleFlags(sampleFlags: Int): Int {
+    check(sampleFlags and MediaExtractor.SAMPLE_FLAG_ENCRYPTED == 0) {
+        "Encrypted samples cannot be remuxed without decryption"
+    }
+
+    var muxerFlags = if (sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0) {
+        MediaCodec.BUFFER_FLAG_KEY_FRAME
+    } else {
+        0
+    }
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+        sampleFlags and MediaExtractor.SAMPLE_FLAG_PARTIAL_FRAME != 0
+    ) {
+        muxerFlags = muxerFlags or MediaCodec.BUFFER_FLAG_PARTIAL_FRAME
+    }
+
+    return muxerFlags
 }
