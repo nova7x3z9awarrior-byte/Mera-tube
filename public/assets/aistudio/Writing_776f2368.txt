@@ -1,0 +1,1817 @@
+MASTER PROMPT — BUILD A COMPLETE NATIVE ANDROID YOUTUBE CLIENT FROM SCRATCH
+
+PROJECT NAME: SUII TUBE
+
+You are acting as a senior Android architect, Kotlin engineer, media-playback engineer, networking engineer, UI/UX developer and QA engineer.
+
+Your task is to build a complete, production-quality Android application from scratch named SUII TUBE.
+
+The application must reproduce the functionality, technical architecture, playback capabilities, account handling, downloader, casting, settings, navigation and overall experience of the reference project:
+
+Reference repository:
+https://github.com/nova7x3z9awarrior-byte/newtube-Suii
+
+The reference application inside that repository is Litube v4.0.0.
+
+IMPORTANT: Do not simply copy its screenshots or create a UI prototype. Build a real Android application with working features, real data, actual YouTube integration, real playback, persistent downloads and proper Android lifecycle handling.
+
+Do not skip features because they are difficult.
+
+Do not replace complex functionality with buttons that display placeholder messages.
+
+Do not create fake YouTube responses, fake login, fake downloads, simulated playback or hardcoded content.
+
+Build the application incrementally, with a working and testable implementation at every stage.
+
+---
+
+PART 1 — EXACT TECHNICAL FOUNDATION
+
+Use this technology stack as the baseline.
+
+Do not substitute technologies without a demonstrated compatibility or technical reason.
+
+1. Programming language
+
+Kotlin 2.2.20.
+
+Use:
+
+- Kotlin Coroutines 1.10.2
+- Kotlin Flow
+- StateFlow
+- Kotlin Serialization 1.9.0
+- Kotlin official coding conventions
+
+Use asynchronous operations for network calls, database work, extraction and media preparation.
+
+Never block the Android main thread.
+
+2. Android build system
+
+- Android Gradle Plugin: 8.10.1
+- Gradle Wrapper: 8.11.1
+- JDK: 21 for CI
+- Java source compatibility: 17
+- Java target compatibility: 17
+- Kotlin JVM target: 17
+- Compile SDK: 36
+- Target SDK: 36
+- Minimum SDK: 24
+
+Project must include:
+
+- gradlew
+- gradlew.bat
+- settings.gradle.kts
+- build.gradle.kts
+- gradle.properties
+- gradle/libs.versions.toml
+- app/build.gradle.kts
+- AndroidManifest.xml
+
+Use Gradle Version Catalogs.
+
+Configure:
+
+- Gradle caching.
+- Configuration cache.
+- AndroidX.
+- Non-transitive R classes.
+- Kotlin official code style.
+- Appropriate Gradle JVM memory.
+- Dependency repositories.
+
+Use Google Maven, Maven Central, Gradle Plugin Portal and JitPack where required.
+
+MediaServiceCore and UPnPCast must resolve from the correct JitPack repository.
+
+3. Android UI
+
+Use:
+
+- Jetpack Compose.
+- Compose BOM 2025.06.01.
+- Material 3.
+- AndroidX Activity Compose 1.10.1.
+- AndroidX Core KTX 1.16.0.
+- AndroidX Lifecycle 2.9.1.
+
+All primary browsing screens must be native Compose.
+
+Do not implement the entire application as a WebView.
+
+WebView may only be used for the specific browser/session fallback and extraction tasks that genuinely require it.
+
+4. YouTube content and extraction engine
+
+Use:
+
+MediaServiceCore:
+com.github.HydeYYHH:MediaServiceCore:v1.0.0
+
+This is a mandatory core dependency.
+
+Use the MediaServiceCore API to implement:
+
+- Home feed.
+- Search.
+- Video information.
+- Channel information.
+- Subscriptions.
+- Playlists.
+- Watch history.
+- Account operations.
+- Comments.
+- Community content.
+- Player information.
+- Stream resolution.
+
+Use the corresponding MediaServiceCore interfaces and models.
+
+Do not assume a YouTube webpage URL can be passed directly to ExoPlayer.
+
+Resolve actual playable streams and their request metadata.
+
+Use the same underlying request context for the relevant content, account and playback operations.
+
+Implement proper handling of authentication, session identity, extraction failures, challenges, tokens and invalid media responses.
+
+5. Media playback
+
+Use AndroidX Media3 1.10.1 with these modules:
+
+- media3-exoplayer
+- media3-exoplayer-dash
+- media3-exoplayer-hls
+- media3-datasource
+- media3-session
+- media3-ui
+- media3-extractor
+- media3-muxer
+
+ExoPlayer must be the main playback engine.
+
+6. Dependency injection
+
+Use Koin 4.1.0.
+
+Dependencies:
+
+- koin-android
+- koin-androidx-compose
+- koin-test
+
+Create centralized application dependency modules.
+
+Register:
+
+- HTTP clients.
+- Media client.
+- Media repositories.
+- Media session.
+- Extractor.
+- Playback engine.
+- Player data source.
+- Download engine.
+- Download repositories.
+- Room database.
+- Download scheduler.
+- Casting controllers.
+- SponsorBlock manager.
+- DeArrow service.
+- Preferences.
+- ViewModels.
+
+Do not construct independent duplicate networking clients or playback engines inside every screen.
+
+7. Networking and storage
+
+Use:
+
+- OkHttp 4.12.0.
+- Room 2.8.4.
+- KSP 2.2.20-2.0.4.
+- WorkManager 2.10.5.
+- Coil Core 3.3.0.
+- Kotlin Serialization 1.9.0.
+- Guava 33.3.1-android.
+
+Use MockWebServer 4.12.0 for network tests.
+
+Use:
+
+- AndroidX WebKit 1.14.0.
+- AndroidX JavaScriptEngine 1.1.1.
+- NanoHTTPD 2.3.1.
+- UPnPCast v1.3.0.
+- Desugar JDK NIO 2.1.5.
+
+Use LeakCanary 2.14 only in debug builds.
+
+Testing:
+
+- JUnit 4.13.2.
+- Turbine 1.2.1.
+- AndroidX Test.
+- Compose UI testing.
+- Koin Test.
+- Kotlin Coroutines Test.
+
+---
+
+PART 2 — APPLICATION ARCHITECTURE
+
+Use a feature-oriented architecture.
+
+Organize source code into these major packages:
+
+- account
+- cast
+- channel
+- comments
+- core
+- data/media
+- dearrow
+- diagnostics
+- downloader
+- explore
+- extension
+- extractor
+- feedback
+- gallery
+- home
+- library
+- navigation
+- player
+- playlist
+- post
+- saves
+- search
+- settings
+- share
+- shorts
+- subscriptions
+- ui
+- watch
+
+Where appropriate, separate each feature into:
+
+- data
+- domain
+- presentation
+
+Use repositories to separate remote data and local data.
+
+Use ViewModels to own screen state.
+
+Use immutable UI state models.
+
+Use typed action models rather than loosely typed string commands.
+
+Use StateFlow for screen state.
+
+Use Channels or SharedFlow for one-time navigation and UI events where appropriate.
+
+Implement cancellation-safe asynchronous work.
+
+Use request-generation identifiers to prevent stale results from replacing newer state.
+
+When a user changes account, video, query or feed filter, cancel or invalidate obsolete requests.
+
+Keep Android Activity and View classes out of repositories.
+
+Do not put business logic inside Compose UI functions.
+
+---
+
+PART 3 — APPLICATION STARTUP AND CORE INFRASTRUCTURE
+
+Create an Application class named App.
+
+Responsibilities:
+
+1. Initialize logging.
+2. Initialize Koin.
+3. Initialize thumbnail handling.
+4. Restore cached runtime information.
+5. Initialize the MediaSession infrastructure.
+6. Restore appearance preferences.
+7. Configure WorkManager.
+8. Register playback lifecycle handling.
+9. Initialize background download recovery when appropriate.
+
+Implement lazy initialization for the expensive media runtime.
+
+Do not initialize every YouTube extraction component during the first frame of the application.
+
+Create an explicit startMediaRuntime() mechanism.
+
+Initialize JavaScript-related infrastructure only when the actual feature requires it.
+
+Use a separate process for the isolated JavaScript runtime where supported.
+
+Create shared infrastructure components:
+
+- AppLog
+- Constants
+- PreferenceStore
+- ContentSnapshots
+- JsonCache
+- PreferenceJsonCache
+- UrlPolicy
+- YoutubeThumbnail
+- ArtworkRequests
+- AppLocale
+- HapticsController
+- PipSupport
+- PipAutoEnter
+- TrafficVerification
+- HttpCall
+- ContinuationHistory
+
+Implement safe URL parsing and validation.
+
+Do not allow malformed external links to crash the application.
+
+---
+
+PART 4 — MAIN NAVIGATION
+
+Create the native application navigation.
+
+Main destinations:
+
+1. Home
+2. Shorts
+3. Subscriptions
+4. You
+
+Signed-in users should have access to all four.
+
+Signed-out users should see:
+
+- Home
+- Shorts
+- You
+
+Support a preference to hide Shorts.
+
+Reuse existing destinations where possible instead of creating a new activity every time the user changes tabs.
+
+Preserve scroll positions and screen state when switching tabs.
+
+Support:
+
+- Back navigation.
+- External video links.
+- Shared YouTube URLs.
+- Channel navigation.
+- Playlist navigation.
+- Watch screen transitions.
+- Deep links.
+
+Implement proper Android task and activity flags.
+
+---
+
+PART 5 — HOME FEED
+
+Create:
+
+- HomeActivity
+- HomeRepository
+- HomeModels
+- HomeScenario
+- HomeViewModel
+- HomeScreen
+- FeedCards
+- HomeOverlays
+
+The Home feed must load real YouTube content through MediaServiceCore.
+
+Features:
+
+- Video feed.
+- Thumbnails.
+- Video titles.
+- Channel name and avatar.
+- Views and upload information.
+- Shorts entries.
+- Community posts when available.
+- Category chips.
+- Feed refresh.
+- Pagination.
+- Video menu.
+- Save to playlist.
+- Feedback.
+- Loading placeholders.
+- Empty state.
+- Error state.
+- Retry.
+- Scroll restoration.
+
+Use LazyColumn and LazyRow where appropriate.
+
+Do not load the entire feed at once.
+
+Cache-first feed
+
+Implement content snapshots.
+
+When the application opens:
+
+1. Load cached feed data.
+2. Display cached content immediately.
+3. Start a fresh network request.
+4. Update the feed when the request completes.
+5. Preserve appropriate scroll position.
+
+Support cache expiry and invalidation.
+
+A previous account's cached content must not accidentally appear as the current account's content.
+
+Feed request protection
+
+Use request generations.
+
+If the user changes the filter or account:
+
+- Cancel obsolete requests.
+- Prevent stale responses from replacing current data.
+- Keep the UI responsive.
+
+Implement controlled speculative preparation for the likely next video.
+
+Do not preload an unlimited number of items.
+
+---
+
+PART 6 — EXPLORE AND SEARCH
+
+Explore
+
+Create:
+
+- ExploreActivity
+- ExploreRepository
+- ExploreModels
+- ExploreScreen
+
+Load real discovery content from the media engine.
+
+Search
+
+Create:
+
+- SearchResultsActivity
+- SearchScenario
+- SearchModels
+- SearchResultsScreen
+- SearchResultsViewModel
+- ChannelResultsList
+- ShortsResultsList
+
+Implement:
+
+- Video search.
+- Channel search.
+- Shorts results where available.
+- Search suggestions.
+- Search history.
+- Search pagination.
+- Search cancellation.
+- Loading state.
+- Empty state.
+- Error state.
+- Retry.
+
+Selecting a video opens Watch.
+
+Selecting a channel opens Channel.
+
+Selecting a Short opens Shorts.
+
+Use the correct content ID and destination model.
+
+Do not use hardcoded search results.
+
+---
+
+PART 7 — SHORTS
+
+Implement a native vertical Shorts experience.
+
+Use Jetpack Compose VerticalPager.
+
+Create:
+
+- ShortsActivity
+- ShortsRepository
+- ShortsModels
+- ShortsPreloader
+- ShortsMediaPreloader
+- ShortsEntryPreparation
+- ShortsViewModel
+- ShortsScreen
+- ShortPlaybackControls
+- ShortsDescriptionSheet
+- RecentCommentsViewModel
+
+Features:
+
+- Full-screen vertical video.
+- Swipe to next.
+- Swipe to previous.
+- Shared player integration.
+- Playback controls.
+- Video metadata.
+- Description sheet.
+- Channel information.
+- Subscribe action.
+- Comments where supported.
+- Loading state.
+- Error state.
+- Preloading.
+
+Use bounded preloading.
+
+Cancel unnecessary preload jobs when the current item changes.
+
+Do not create a heavyweight independent player for every Short.
+
+The current Short should play smoothly, and the next item should be prepared without excessive memory use.
+
+---
+
+PART 8 — WATCH SCREEN
+
+Create:
+
+- WatchActivity
+- WatchRepository
+- WatchModels
+- WatchScenario
+- WatchViewModel
+- WatchScreen
+- WatchPlayer
+- WatchPlayerState
+- WatchDescription
+- WatchFullscreenPull
+- WatchPageMotion
+
+The watch screen must contain:
+
+1. Video player.
+2. Video title.
+3. Channel information.
+4. Channel avatar.
+5. Subscribe action.
+6. Video actions.
+7. Description.
+8. Chapters.
+9. Comments.
+10. Related videos.
+11. Queue actions.
+12. Save to playlist.
+13. Share.
+14. Casting.
+15. Download entry point.
+16. Live chat when available.
+
+Implement correct state restoration when navigating from Watch to Channel, Playlist, Comments or another video.
+
+---
+
+PART 9 — COMPLETE PLAYER ENGINE
+
+This is a critical subsystem.
+
+Create a shared playback engine using Media3 ExoPlayer.
+
+Required components:
+
+- PlaybackEngine
+- PlaybackSession
+- PlaybackLifecycle
+- PlaybackActivity
+- PlayerViewModel
+- PlaybackStartup
+- PlaybackRecovery
+- PlaybackLoadErrorPolicy
+- PlaybackRenderersFactory
+- MediaSourceResolver
+- PlayerDataSource
+- PlaybackTransport
+- PlaybackProgress
+- PlaybackDiagnostics
+- QueueRepository
+- PlaybackService
+- PlaybackCommandRouter
+- PlayerSurface
+- PlayerControls
+- PlayerGestures
+- PlayerTimeBar
+- PlayerUi
+- PlayerSheets
+- PlayerActions
+- SubtitleOverlay
+- SubtitleStyle
+- SubtitleStyleEditor
+- FullscreenPlayerSheet
+- MiniPlayerStore
+- MiniPlayerLayout
+- MiniPlayerWindow
+
+Supported media sources
+
+Implement:
+
+- DASH.
+- HLS.
+- Progressive streams.
+- Adaptive streaming.
+- Separate audio and video.
+- Subtitle streams.
+- Audio-only streams.
+
+Create source-specific media source builders.
+
+Do not treat every stream as a progressive MP4.
+
+Quality selection
+
+Implement:
+
+- Auto quality.
+- Manual quality.
+- Available resolutions.
+- FPS information.
+- Codec awareness.
+- Stream suitability.
+- Adaptive quality selection.
+- Recovery when a selected stream fails.
+
+Use a dedicated StreamSelection component.
+
+Choose the nearest available lower resolution when the exact requested resolution is unavailable, where appropriate.
+
+Do not permanently downgrade the user's saved preference because one video fails.
+
+Audio tracks
+
+Implement:
+
+- Available audio languages.
+- Original audio.
+- Alternate audio tracks.
+- Track identity.
+- Preferred audio.
+- Audio selection persistence.
+- Selection preservation after quality changes.
+
+Subtitles
+
+Implement:
+
+- Subtitle languages.
+- Manual captions.
+- Auto-generated captions.
+- Subtitle enable/disable.
+- Subtitle track selection.
+- Subtitle styling.
+- Font size.
+- Color.
+- Background.
+- Outline or shadow where supported.
+
+Do not lose the selected subtitle when the media source changes.
+
+Playback speed
+
+Support:
+
+- 0.25×
+- 0.5×
+- 0.75×
+- 1×
+- 1.25×
+- 1.5×
+- 1.75×
+- 2×
+
+Allow remembered playback speed if enabled.
+
+Player gestures
+
+Implement:
+
+- Single tap to toggle controls.
+- Double-tap left: backward 10 seconds.
+- Double-tap center: play/pause.
+- Double-tap right: forward 10 seconds.
+- Long press: temporary 2× playback.
+- Horizontal drag: seek preview and commit.
+- Left vertical zone: brightness.
+- Right vertical zone: volume.
+- Center vertical swipe: fullscreen.
+- Pinch zoom: 1× to 5×.
+- Two-finger pan when zoomed.
+
+Use separate gesture math and gesture-preference gating.
+
+Ensure gestures do not interfere with ordinary button clicks.
+
+Fullscreen
+
+Support:
+
+- Landscape player.
+- Fullscreen entry/exit.
+- Orientation changes.
+- System bars behavior.
+- Back handling.
+- Fullscreen swipe.
+- Fullscreen controls.
+- Zoom and pan.
+
+Queue
+
+Implement:
+
+- Add to queue.
+- Remove from queue.
+- Next.
+- Previous.
+- Shuffle.
+- Repeat.
+- Autoplay.
+- Queue reordering.
+- Queue persistence where appropriate.
+
+External notification and headset commands must route through the application queue.
+
+---
+
+PART 10 — BACKGROUND PLAYBACK, NOTIFICATIONS AND PIP
+
+Implement Android background playback using:
+
+- Android Service.
+- Media3 MediaSession.
+- MediaStyle notification.
+- Foreground playback service.
+- PlaybackCommandRouter.
+- Notification artwork loading.
+- Queue-aware transport commands.
+
+Features:
+
+- Continue playback when app is minimized.
+- Continue audio playback when screen is off.
+- Notification play/pause.
+- Notification next/previous.
+- Lock-screen metadata.
+- Headset control.
+- Bluetooth transport control.
+- Correct service lifecycle.
+- Proper foreground service types.
+
+Picture-in-Picture
+
+Implement:
+
+- Automatic PiP entry where appropriate.
+- Manual PiP.
+- Correct aspect ratio.
+- Playback controls.
+- PiP return.
+- PiP dismissal.
+- Audio behavior.
+- Lifecycle handling.
+
+PiP requires Android 8.0/API 26 or later.
+
+Mini-player
+
+Implement an in-app mini-player.
+
+Do not create a second independent player.
+
+The mini-player must use the active playback session.
+
+Switching between Watch, mini-player and PiP must not restart the video unnecessarily.
+
+---
+
+PART 11 — AUTHENTICATION AND MULTIPLE ACCOUNTS
+
+Implement the actual device-code sign-in architecture.
+
+Create:
+
+- SignInActivity
+- SignInFlow
+- SignInService
+- SignInViewModel
+- AccountModels
+- AccountMenuSheet
+- MediaSession
+- AuthStore
+- PreferencesAuthStore
+- CredentialCipher
+
+Use the MediaServiceCore sign-in operations.
+
+Sign-in flow
+
+1. Resolve client credentials.
+2. Request a device code.
+3. Display the verification URL and user code.
+4. Allow the user to open the verification page.
+5. Poll for authorization.
+6. Receive the access token.
+7. Complete the media session.
+8. Load available accounts.
+9. Update the session.
+10. Refresh account-specific application data.
+
+Show real states:
+
+- Loading.
+- Ready.
+- Completing.
+- Success.
+- Error.
+
+Handle:
+
+- Expired code.
+- Access denied.
+- Network failure.
+- Authentication failure.
+- Cancellation.
+- Retry.
+- Account loading failure.
+
+Do not show success until the actual authorization has completed.
+
+Do not ask the user to enter a password into the app.
+
+Multiple accounts
+
+Support:
+
+- Anonymous account.
+- Signed-in account.
+- Multiple saved accounts.
+- Account switching.
+- Account-specific session.
+- Account-specific request context.
+- Account change notification.
+- Session generation.
+
+When an account changes, invalidate old account-bound requests and state.
+
+Credential security
+
+Use AndroidKeyStore.
+
+Use:
+
+- AES-256.
+- GCM.
+- 128-bit authentication tag.
+- 12-byte IV.
+
+Encrypt credentials before storing them.
+
+Never put access tokens, client secrets or other credentials in logs.
+
+Do not store credentials in plain text.
+
+---
+
+PART 12 — DOWNLOAD MANAGER
+
+Create a complete downloader subsystem.
+
+Organize it into:
+
+- downloader/core
+- downloader/data
+- downloader/engine
+- downloader/io
+- downloader/net
+- downloader/resolve
+- downloader/ui
+
+Required classes:
+
+- DownloadCoordinator
+- DownloadModels
+- DownloadStateMachine
+- DownloadRepository
+- RoomDownloadRepository
+- DownloaderDatabase
+- DownloadsDao
+- DownloadEngine
+- DownloadBatchExecutor
+- DownloadWorkers
+- BackgroundDownloadScheduler
+- DownloadNetworkRestore
+- DownloadStartupReconciler
+- DownloadTransportImpl
+- DownloadConnectionLimiter
+- DownloadResolverImpl
+- DownloadSelector
+- DownloadFinalizerImpl
+- DownloadPublisherImpl
+- DownloadNotificationController
+
+Download options
+
+Support:
+
+- Video quality.
+- Audio-only.
+- Audio language.
+- Subtitles.
+- Subtitle language.
+- Cover image.
+- Filename template.
+- Attachments-only mode.
+
+Download stages
+
+Implement:
+
+RESOLVE → TRANSFER → FINALIZE/MERGE/VERIFY → PUBLISH
+
+Do not combine all these operations into one blocking UI function.
+
+Download state
+
+Track:
+
+- QUEUED.
+- RUNNING.
+- PAUSING.
+- PAUSED.
+- WAITING_NETWORK.
+- WAITING_SYSTEM.
+- FAILED.
+- CANCELLED.
+- COMPLETE.
+
+Track the execution generation of every task.
+
+Reject updates from stale workers.
+
+A paused or cancelled task must not be restarted by an older background callback.
+
+Persistence
+
+Use Room 2.8.4.
+
+Create entities for:
+
+- Batch.
+- Submission.
+- Task.
+- Item.
+- Asset.
+- Component.
+- Chunk.
+- Publish.
+- Schedule.
+
+Use a Room DAO and repository.
+
+Support database migration.
+
+Background download
+
+Use WorkManager 2.10.5.
+
+Use CoroutineWorker for transfer and finalization.
+
+Use Android User-Initiated Data Transfer jobs where appropriate.
+
+Support:
+
+- Persistent download.
+- Pause.
+- Resume.
+- Cancel.
+- Retry.
+- Network restoration.
+- Restart recovery.
+- Notifications.
+- Progress.
+- Multiple tasks.
+- Batch downloads.
+- Playlist downloads.
+
+File publishing
+
+Use MediaStore on modern Android versions.
+
+Handle older Android storage compatibility.
+
+Verify completed files.
+
+Support sharing through FileProvider.
+
+Do not claim a file is available until publishing has succeeded.
+
+---
+
+PART 13 — CASTING
+
+Implement two separate casting systems.
+
+Chromecast-style
+
+Create:
+
+- CastController
+- CastRemotePlayer
+- CastV2Discovery
+- CastV2Channel
+- CastV2Session
+- CastMessage
+- CastMessageCodec
+- CastDeviceAuth
+- CastTrustData
+- MediaStatus
+
+Support:
+
+- Device discovery.
+- Device selection.
+- Session establishment.
+- Authentication.
+- Remote media loading.
+- Play/pause.
+- Seek.
+- Volume where supported.
+- Status updates.
+- Disconnect.
+- Failure handling.
+
+DLNA / UPnP
+
+Create:
+
+- DlnaController
+- DlnaDiscovery
+- DlnaDescription
+- DlnaRemotePlayer
+- DlnaTransport
+
+Support:
+
+- Network discovery.
+- Device description.
+- Renderer selection.
+- Media loading.
+- Remote transport control.
+- Status updates.
+- Disconnect.
+
+Local stream proxy
+
+Create:
+
+- LocalStreamProxy
+- LocalCastNetwork
+- BoundedProxyRunner
+- CastManifest
+- CastIndexLoader
+- SidxParser
+
+The local proxy must safely provide media access to compatible renderers.
+
+Do not assume the TV can directly access the phone's original media URL.
+
+Use proper request limits, lifecycle management and network validation.
+
+---
+
+PART 14 — SUBSCRIPTIONS, CHANNELS AND PLAYLISTS
+
+Subscriptions
+
+Create:
+
+- SubscriptionsActivity
+- SubscriptionsRepository
+- SubscriptionsModels
+- SubscriptionsScreen
+- SubscriptionsViewModel
+
+Load the actual subscription feed.
+
+Channel
+
+Create:
+
+- ChannelActivity
+- ChannelScenario
+- ChannelModels
+- ChannelScreen
+- ChannelViewModel
+- ChannelPagination
+- ChannelCommunityTabs
+- ChannelSearchTab
+- ChannelAboutPanel
+
+Support:
+
+- Channel videos.
+- Shorts.
+- Community content.
+- About.
+- Channel search.
+- Pagination.
+- Subscribe/unsubscribe where supported.
+
+Playlists
+
+Create:
+
+- PlaylistActivity
+- PlaylistScenario
+- PlaylistModels
+- PlaylistScreen
+- PlaylistCards
+- PlaylistViewModel
+
+Support:
+
+- Playlist browsing.
+- Playlist videos.
+- Queue.
+- Add/remove where supported.
+- Save to playlist.
+- Local playlists where appropriate.
+- Pagination.
+
+Library / You
+
+Create:
+
+- YouActivity
+- HistoryActivity
+- PlaylistsActivity
+- LibraryRepository
+- LibraryModels
+- LibraryComponents
+- LibraryViewModels
+- YouScreen
+
+Support:
+
+- Watch history.
+- Watch Later.
+- Playlists.
+- Downloads.
+- Saved items.
+- Local library.
+- Account-specific information.
+
+History and Watch Later should remain usable in signed-out mode where the reference supports it.
+
+---
+
+PART 15 — COMMENTS, POSTS AND LIVE CHAT
+
+Comments
+
+Create:
+
+- CommentModels
+- CommentActions
+- CommentText
+- CommentLinks
+- CommentsScenario
+- CommentsPanel
+- CommentsViewModel
+- CommentRichBody
+
+Support:
+
+- Comment listing.
+- Rich-text rendering.
+- Replies where supported.
+- Comment actions.
+- Loading and error states.
+
+Community posts
+
+Create:
+
+- PostDetailActivity
+- PostModels
+- PostDetailScreen
+- PostDetailViewModel
+- PostImageCarousel
+- PostImageViewer
+- PostPollChoices
+- PostVotes
+- PostCardActionsViewModel
+
+Support:
+
+- Post detail.
+- Images.
+- Image carousel.
+- Polls.
+- Voting where supported.
+- Post actions.
+
+Live chat
+
+Create:
+
+- LiveChatModels
+- LiveChatPanel
+- LiveChatRouting
+- LiveChatViewModel
+- ChatWebSessionStore
+
+Support the live-chat presentation and session routing for compatible live streams.
+
+Do not pretend a non-live video has live chat.
+
+---
+
+PART 16 — SPONSORBLOCK AND DEARROW
+
+SponsorBlock
+
+Create:
+
+- SponsorBlockManager
+- SponsorSkipController
+
+Use the SponsorBlock API.
+
+Support categories:
+
+- Sponsor.
+- Self-promotion.
+- Interaction reminders.
+- Intro.
+- Outro.
+- Preview.
+- Non-music.
+- Filler.
+- Highlight.
+
+Load segment data for the current video.
+
+Apply automatic skipping according to preferences.
+
+Cancel superseded requests and prevent old segments from affecting a different video.
+
+DeArrow
+
+Create:
+
+- DeArrowService
+- DeArrowDisplay
+
+Support:
+
+- Alternative titles.
+- Alternative thumbnails.
+- Separate title and thumbnail toggles.
+- Bounded concurrency.
+- Cache.
+- Request cancellation.
+- Original-content fallback.
+
+Never overwrite the original video metadata permanently.
+
+Keep the original title and thumbnail available when DeArrow data is unavailable.
+
+Respect third-party API privacy and attribution requirements.
+
+---
+
+PART 17 — SETTINGS AND DESIGN SYSTEM
+
+Create a shared design system.
+
+Use:
+
+- AppPalette
+- DesignTokens
+- AppMotion
+- MotionScale
+- AppIcons
+- AppStyle
+- Theme
+- Color
+- Type
+- SettingsTokens
+- BrowseNavigationBar
+- CollapsingAppBar
+- MenuBottomSheet
+- PullRefresh
+- GestureResistance
+- HapticsController
+
+Use a single shared theme system.
+
+Support:
+
+- Light mode.
+- Dark mode.
+- System mode.
+- Fixed brand colors.
+- Typography.
+- Consistent spacing.
+- Shared buttons.
+- Shared icons.
+- Shared sheets.
+- Shared dialogs.
+- Haptic feedback.
+- Motion preferences.
+
+Do not define unrelated colors independently on every screen.
+
+Use Material 3 but explicitly define surface and container colors to prevent unwanted default colors.
+
+Settings screen
+
+Support:
+
+- Theme.
+- Language.
+- Playback.
+- Gestures.
+- Background playback.
+- Mini-player.
+- PiP.
+- SponsorBlock.
+- DeArrow.
+- Hide Shorts.
+- Private browsing.
+- Haptic strength.
+- Remember playback position.
+- Remember quality.
+- Remember playback speed.
+- Advanced preferences.
+- Settings backup and import.
+- About.
+- Diagnostics.
+
+Use persistent settings.
+
+Changes must update the actual feature behavior, not merely change a switch visually.
+
+---
+
+PART 18 — LOCALIZATION, ACCESSIBILITY AND ANDROID INTEGRATION
+
+Support Android resource-based localization.
+
+Use BCP-47 language tags.
+
+Follow system language by default.
+
+Support RTL layouts.
+
+Use accessibility descriptions for buttons, navigation and controls.
+
+Implement proper back handling.
+
+Handle configuration changes and process recreation.
+
+Register YouTube content links:
+
+- youtube.com
+- www.youtube.com
+- m.youtube.com
+- music.youtube.com
+- youtu.be
+
+Support receiving shared YouTube URLs through Android share intents.
+
+Use FileProvider for shared downloaded files.
+
+Use appropriate Android permissions only when required.
+
+Manifest must include appropriate permissions for:
+
+- INTERNET.
+- ACCESS_NETWORK_STATE.
+- ACCESS_WIFI_STATE.
+- WAKE_LOCK.
+- VIBRATE.
+- FOREGROUND_SERVICE.
+- FOREGROUND_SERVICE_MEDIA_PLAYBACK.
+- FOREGROUND_SERVICE_DATA_SYNC.
+- FOREGROUND_SERVICE_MEDIA_PROCESSING where needed.
+- RUN_USER_INITIATED_JOBS where needed.
+- POST_NOTIFICATIONS.
+- RECORD_AUDIO only for voice functionality.
+- MODIFY_AUDIO_SETTINGS.
+- Legacy storage permissions only on Android versions that require them.
+
+Do not request unnecessary permissions.
+
+For local casting, allow the required local-network communication while keeping remote network handling secure.
+
+---
+
+PART 19 — PERFORMANCE AND MEMORY
+
+The application must run smoothly on mid-range Android devices.
+
+Prioritize:
+
+- Fast cold start.
+- Low idle memory.
+- Smooth feed scrolling.
+- Smooth video playback.
+- Fast player startup.
+- Responsive seeking.
+- Bounded thumbnail loading.
+- Bounded preloading.
+- Controlled background work.
+- Efficient caching.
+- Cancellation of unused work.
+- No duplicate player instances.
+- No unnecessary WebView initialization.
+- No blocking main-thread operations.
+- No unbounded coroutine scopes.
+- No unnecessary bitmap retention.
+- No excessive database queries.
+
+Use shared playback and network infrastructure.
+
+Avoid creating a new HTTP client for every request.
+
+Avoid loading full-resolution artwork when a smaller thumbnail is sufficient.
+
+Use cache limits and expiry policies.
+
+Do not preload every item in the feed.
+
+Do not keep invisible activities or obsolete screens alive unnecessarily.
+
+---
+
+PART 20 — DIAGNOSTICS AND FAILURE RECOVERY
+
+Implement:
+
+- AppLog.
+- DiagnosticEvent.
+- DiagnosticRecorder.
+- DiagnosticArchive.
+- DiagnosticNetwork.
+- PlaybackTelemetry.
+- PlaybackFailureReport.
+- ActionFailureReport.
+- CastDiagnosticTrace.
+- DiagnosticProgressWatchdog.
+
+Every important operation must produce meaningful diagnostics.
+
+Never log credentials or tokens.
+
+Handle:
+
+- Network timeout.
+- Offline state.
+- HTTP failure.
+- Invalid media response.
+- Extraction failure.
+- Sign-in failure.
+- Expired token.
+- Playback decoder failure.
+- Playback interruption.
+- Download failure.
+- File publishing failure.
+- Cast disconnection.
+- Database migration failure.
+
+Provide retry where safe.
+
+Never let a recoverable failure crash the entire application.
+
+---
+
+PART 21 — TESTING
+
+Use:
+
+- JUnit 4.13.2.
+- Kotlin Coroutines Test.
+- Turbine 1.2.1.
+- MockWebServer 4.12.0.
+- AndroidX Test.
+- Compose UI testing.
+- Koin Test.
+
+Write tests for:
+
+1. Sign-in flow.
+2. Expired sign-in code.
+3. Session replacement.
+4. Account switching.
+5. Home feed loading.
+6. Home cache.
+7. Search.
+8. Search cancellation.
+9. Channel pagination.
+10. Playlist behavior.
+11. Shorts preloading.
+12. Playback startup.
+13. Stream selection.
+14. Audio track selection.
+15. Subtitle selection.
+16. Playback recovery.
+17. Fullscreen.
+18. PiP entry and return.
+19. Background playback.
+20. Notification commands.
+21. Queue order.
+22. Download state machine.
+23. Download pause and resume.
+24. Download cancellation.
+25. Stale worker rejection.
+26. Download publishing.
+27. Database migration.
+28. Casting discovery and protocol.
+29. SponsorBlock parsing.
+30. DeArrow caching.
+31. Settings persistence.
+32. External link routing.
+33. Offline behavior.
+34. R8/minified behavior.
+
+Tests must verify actual behavior.
+
+Do not create tests that merely assert that a class exists.
+
+Use deterministic fixtures for default automated tests.
+
+Live-service tests must be explicitly opt-in.
+
+---
+
+PART 22 — BUILD TYPES AND OPTIMIZATION
+
+Configure:
+
+Debug
+
+- Application ID suffix ".debug".
+- No minification.
+- Debug tooling.
+- LeakCanary.
+
+Release
+
+- Minification enabled.
+- Resource shrinking enabled.
+- ProGuard/R8.
+- Proper signing configuration.
+
+Minified debug verification
+
+Create a release-like minified debug build.
+
+Verify that:
+
+- Reflection-dependent code works.
+- Serialization works.
+- MediaServiceCore integrations survive shrinking.
+- SponsorBlock works.
+- Required services and activities survive.
+- Instrumentation tests can execute.
+
+Use:
+
+- proguard-android-optimize.txt.
+- proguard-rules.pro.
+- A dedicated R8 verification configuration.
+
+Archive mapping files and associate them with a deterministic diagnostic build ID.
+
+Do not remove necessary code just to reduce APK size.
+
+Do not package unnecessary assets or duplicate native libraries.
+
+---
+
+PART 23 — GITHUB ACTIONS
+
+The repository must include:
+
+.github/workflows/android.yml
+
+Use modern GitHub Actions:
+
+- actions/checkout@v6
+- actions/setup-java@v5
+- android-actions/setup-android@v3
+- gradle/actions/setup-gradle@v6
+- actions/upload-artifact@v4
+- actions/download-artifact@v4
+- reactivecircus/android-emulator-runner@v2
+
+Use:
+
+- Ubuntu latest.
+- Temurin JDK 21.
+- Android SDK 36.
+- Android Build Tools 36.0.0.
+- Gradle caching.
+
+The workflow must:
+
+1. Checkout code.
+2. Install JDK.
+3. Install Android SDK.
+4. Run unit tests.
+5. Run lint.
+6. Build release APK.
+7. Build debug APK.
+8. Build Android test APK.
+9. Build minified debug APK.
+10. Verify R8 behavior.
+11. Upload APK artifacts.
+12. Upload test reports.
+13. Run offline emulator tests.
+14. Upload device-test evidence.
+
+Use workflow_dispatch so the user can start a build manually from the GitHub Actions website.
+
+Do not rely on a local Android Studio installation.
+
+Ensure the Gradle wrapper is present and executable.
+
+Never use an invalid or incomplete YAML workflow.
+
+Do not use obsolete setup-java v4 or old Node.js 20-only action versions when newer supported actions are available.
+
+---
+
+PART 24 — IMPLEMENTATION WORKFLOW
+
+Do not attempt to generate the entire application in one uncontrolled code-generation step.
+
+Work in the following phases.
+
+Phase 1: Foundation
+
+Create the complete Gradle project, dependency catalog, manifest, application class, Koin modules, design system and navigation.
+
+Compile the application.
+
+Phase 2: YouTube engine
+
+Integrate MediaServiceCore.
+
+Implement the HTTP client, request context, media client, repositories, extraction adapters and session architecture.
+
+Verify real feed and video information retrieval.
+
+Phase 3: Authentication
+
+Implement device-code sign-in, encrypted credential storage, anonymous account and multiple account handling.
+
+Test the entire sign-in lifecycle.
+
+Phase 4: Browsing
+
+Implement Home, Explore, Search, Channel, Subscriptions, Playlist and Library.
+
+Verify real content loading and pagination.
+
+Phase 5: Playback
+
+Implement Media3, MediaSourceResolver, stream selection, audio tracks, subtitles, gestures, fullscreen, queue and recovery.
+
+Verify actual video playback.
+
+Phase 6: Background playback
+
+Implement PlaybackService, MediaSession, notifications, PiP and mini-player.
+
+Test background transitions.
+
+Phase 7: Shorts
+
+Implement VerticalPager, shared playback, bounded preloading and Shorts navigation.
+
+Phase 8: Downloads
+
+Implement Room, download state machine, transfer, finalization, publishing, WorkManager, network restoration and recovery.
+
+Test real downloadable media.
+
+Phase 9: Casting
+
+Implement Chromecast-style casting, DLNA, local stream proxy and remote playback.
+
+Phase 10: Advanced functionality
+
+Implement comments, posts, polls, live chat, SponsorBlock, DeArrow, preferences and diagnostics.
+
+Phase 11: Verification
+
+Run all tests, lint, debug, release, minified and offline emulator verification.
+
+Fix every blocking issue.
+
+Phase 12: Final APK
+
+Produce:
+
+- Debug APK.
+- Release APK, signed only when a release signing key is configured.
+- Test reports.
+- Build logs.
+- Mapping files.
+
+Publish the APK artifacts through GitHub Actions.
+
+---
+
+PART 25 — STRICT RULES
+
+1. Do not skip any subsystem described in this specification.
+2. Do not replace real functionality with mock buttons.
+3. Do not leave TODO placeholders for mandatory features.
+4. Do not use a WebView as the main application UI.
+5. Do not create duplicate playback engines.
+6. Do not store authentication secrets in plain text.
+7. Do not run expensive operations on the main thread.
+8. Do not allow stale account requests to overwrite current state.
+9. Do not allow cancelled downloads to restart through stale workers.
+10. Do not permanently lower quality because one video fails.
+11. Do not preload unlimited media.
+12. Do not request unnecessary permissions.
+13. Do not hide compilation errors.
+14. Do not claim tests passed without running them.
+15. Do not claim an APK was built unless the build artifact exists.
+16. Do not delete a working feature while implementing another.
+17. Do not replace MediaServiceCore or Media3 with an unrelated engine.
+18. Do not introduce unnecessary libraries or duplicate implementations.
+19. Do not make arbitrary changes to the application architecture.
+20. Preserve the feature names, component responsibilities and behavior described here.
+
+When a feature depends on an unavailable or changed YouTube service interface, report the limitation honestly and isolate the implementation behind an interface so it can be repaired without redesigning the entire application.
+
+Do not fabricate API responses.
+
+Respect the licenses and attribution requirements of MediaServiceCore, UPnPCast, SponsorBlock, DeArrow, NewTube-derived components and all other dependencies.
+
+---
+
+FINAL ACCEPTANCE CRITERIA
+
+The project is not complete merely because the home screen appears.
+
+It is complete only when:
+
+- The Android project compiles.
+- Real YouTube feed content loads.
+- Search returns real results.
+- Video extraction works.
+- Media3 plays real videos.
+- Quality selection works.
+- Audio selection works.
+- Subtitles work.
+- Queue works.
+- Background playback works.
+- Notification controls work.
+- PiP works.
+- Mini-player works.
+- Device-code sign-in completes correctly.
+- Account switching works.
+- Download tasks persist.
+- Downloads can pause and resume.
+- Completed files are published and playable offline.
+- Casting functionality is implemented and tested where a compatible receiver is available.
+- Shorts use the shared player.
+- Settings persist.
+- SponsorBlock and DeArrow integrations work when their services are available.
+- Recovery and diagnostics work.
+- Unit tests pass.
+- Lint passes.
+- Release build succeeds.
+- R8/minified verification succeeds.
+- GitHub Actions artifacts are generated.
+
+Start by creating the complete project architecture and dependency configuration. Then implement each phase in order, compile frequently, fix errors immediately and preserve every working subsystem.
+
+The final objective is a complete, stable, native Android YouTube client with the same major functionality and technical architecture as the reference Litube v4.0.0 project, implemented independently from scratch under the name SUII TUBE.

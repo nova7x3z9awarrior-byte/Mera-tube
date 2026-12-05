@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">Suii Tube</string>
+    <string name="brand_header">SUII TUBE</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_shorts">Shorts</string>
+    <string name="nav_downloads">Downloads</string>
+    <string name="nav_you">You</string>
+    <string name="nav_subs">Subs</string>
+    <string name="chip_home">Home</string>
+    <string name="chip_subs">Subs</string>
+    <string name="chip_music">Music</string>
+    <string name="chip_live">Live</string>
+    <string name="search_hint">Search Suii Tube…</string>
+    <string name="notifications_title">Notifications</string>
+    <string name="downloads_title">Downloads</string>
+    <string name="your_downloads">Your downloads</string>
+    <string name="subscribe">Subscribe</string>
+    <string name="subscribed">Subscribed</string>
+    <string name="watch_later">Watch later</string>
+    <string name="liked_videos">Liked videos</string>
+    <string name="saved_shorts">Saved Shorts</string>
+    <string name="watch_history">History</string>
+    <string name="settings_title">Settings</string>
+    <string name="accounts">Accounts</string>
+    <string name="sign_in_title">Sign in to Suii Tube</string>
+    <string name="no_connection">No connection</string>
+    <string name="retry">Retry</string>
+    <string name="cancel">Cancel</string>
+    <string name="download">Download</string>
+    <string name="download_quality">Download quality</string>
+    <string name="remember_30_days">Remember my settings for 30 days</string>
+    <string name="playback_channel_name">Media Playback</string>
+    <string name="playback_channel_desc">Controls active audio and video playback</string>
+    <string name="download_channel_name">Media Downloads</string>
+    <string name="download_channel_desc">Shows background download progress and completion</string>
+</resources>

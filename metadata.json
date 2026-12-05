@@ -1,0 +1,6 @@
+{
+  "name": "Suii Tube",
+  "description": "Native Android YouTube client featuring FLOW-inspired design, Media3 playback, Shorts, offline downloads, casting, SponsorBlock, and DeArrow.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
