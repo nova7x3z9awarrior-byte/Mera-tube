@@ -1,9 +1,9 @@
 package com.example.ui.screens
 
-import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -299,7 +299,7 @@ private fun ExpandedWatchSheet(
     onOpenRelatedVideo: (VideoCardItem) -> Unit,
     onRetryPlayback: (VideoCardItem) -> Unit
 ) {
-    val activity = LocalContext.current as? Activity
+    val activity = LocalActivity.current
     var showControls by remember { mutableStateOf(true) }
     var showSettingsSheet by remember { mutableStateOf(false) }
     var showChaptersSheet by remember { mutableStateOf(false) }
@@ -901,7 +901,7 @@ private fun FullscreenLandscapeOverlay(
     onOpenCast: () -> Unit
 ) {
     val context = LocalContext.current
-    val activity = context as? Activity
+    val activity = LocalActivity.current
     var showHud by remember { mutableStateOf(true) }
     var showSettingsSheet by remember { mutableStateOf(false) }
     var zoomFill by remember { mutableStateOf(false) }
