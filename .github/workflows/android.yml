@@ -55,6 +55,7 @@ jobs:
         run: ./gradlew lintDebug
 
       - name: Assemble Debug APK
+        id: assemble_debug
         run: ./gradlew assembleDebug
 
       - name: Prepare release signing key
@@ -74,7 +75,7 @@ jobs:
         run: ./gradlew assembleRelease
 
       - name: Upload Build Artifacts
-        if: always() && (success() || steps.Assemble_Debug_APK.outcome == 'success')
+        if: always() && (success() || steps.assemble_debug.outcome == 'success')
         uses: actions/upload-artifact@v4
         with:
           name: suii-tube-apks
